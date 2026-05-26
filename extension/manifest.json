@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "AutoPilot Recorder",
+  "version": "0.1.0",
+  "description": "Record UI actions and generate Java Playwright/Selenium scripts.",
+  "permissions": ["storage", "tabs", "activeTab", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background/serviceWorker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AutoPilot Recorder"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/recorder.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
