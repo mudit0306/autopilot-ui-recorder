@@ -155,6 +155,18 @@ Run from `extension/`:
 - [Security](SECURITY.md)
 - [MIT license](LICENSE)
 
+### Code Generator Verification
+
+The Java Playwright and Selenium generators were evaluated
+using 13 source-level checks with synthetic recorded actions.
+
+**Results:** 9 passed, 4 failed.
+
+The report documents verified functionality, identified
+limitations, and recommended improvements.
+
+[View Verification Report](docs/verification/VERIFICATION_REPORT.md)
+
 ## Suggested next improvements
 
 - Add a real **record-to-generated-code demonstration** using a public demo site.
