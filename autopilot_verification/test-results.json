@@ -1,0 +1,58 @@
+[
+  {
+    "test": "Playwright emits click",
+    "result": "PASS"
+  },
+  {
+    "test": "Selenium emits click",
+    "result": "PASS"
+  },
+  {
+    "test": "Playwright emits input fill",
+    "result": "PASS"
+  },
+  {
+    "test": "Selenium emits clear and sendKeys",
+    "result": "PASS"
+  },
+  {
+    "test": "Both generators escape quotes and backslashes",
+    "result": "PASS"
+  },
+  {
+    "test": "Both generators sanitize URL query? (check first recorded URL)",
+    "result": "PASS"
+  },
+  {
+    "test": "Both generators handle empty step list",
+    "result": "PASS"
+  },
+  {
+    "test": "Playwright missing selector emits comment",
+    "result": "PASS"
+  },
+  {
+    "test": "Selenium missing selector does NOT silently click body",
+    "result": "FAIL",
+    "detail": "The input was expected to not match the regular expression /findElement\\(By\\.cssSelector\\(\"body\"\\)\\)\\.click/. Input:\n\n'import org.openqa.selenium.By;\\n' +\n  'import org.openqa.selenium.WebDriver;\\n' +\n  'import org.openqa.selenium.WebElement;\\n' +\n  'import org.openqa.selenium.chrome.ChromeDriver;\\n' +\n  'import org.openqa.selenium.support.ui.Select;\\n' +\n  '\\n' +\n  'public class GeneratedSeleniumScript {\\n' +\n  '  public static void main(String[] args) throws InterruptedException {\\n' +\n  '    WebDriver driver = new ChromeDriver();\\n' +\n  '    try {\\n' +\n  '      driver.manage().window().maximize();\\n' +\n  '      driver.get(\"https://example.com/login\");\\n' +\n  '      Thread.sleep(800);\\n' +\n  '      driver.findElement(By.cssSelector(\"body\")).click();\\n' +\n  '      Thread.sleep(300);\\n' +\n  '    } finally {\\n' +\n  '      driver.quit();\\n' +\n  '    }\\n' +\n  '  }\\n' +\n  '}'\n"
+  },
+  {
+    "test": "Select action uses captured selection rather than literal value",
+    "result": "FAIL",
+    "detail": "The expression evaluated to a falsy value:\n\n  assert.ok(!gen([step('select','<SELECT_OPTION>')]).includes('\"value\"'))\n"
+  },
+  {
+    "test": "Input newline is escaped for valid Java literal",
+    "result": "FAIL",
+    "detail": "The expression evaluated to a falsy value:\n\n  assert.ok(s.includes('line1\\\\nline2'))\n"
+  },
+  {
+    "test": "URL newline is escaped for valid Java literal",
+    "result": "FAIL",
+    "detail": "The expression evaluated to a falsy value:\n\n  assert.ok(!s.includes('https://example.com/\\nbad'))\n"
+  },
+  {
+    "test": "Generated code uses selected candidate not first candidate",
+    "result": "PASS"
+  }
+]
