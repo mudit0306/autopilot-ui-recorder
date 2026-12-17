@@ -1,173 +1,167 @@
 # AutoPilot UI Recorder
 
-AutoPilot UI Recorder is a local-first browser extension that records UI actions and generates Java automation scripts for Playwright and Selenium.
+**Record browser interactions. Review ranked locators. Generate Java Playwright or Selenium starter tests.**
 
-It is designed as an MVP for fast test bootstrap: record user interactions, inspect selector quality, then export starter automation code.
+AutoPilot UI Recorder is a **local-first, Manifest V3 browser extension** for Chrome and Edge. It captures common UI interactions, derives candidate selectors, and generates Java test code to help engineers bootstrap browser automation.
 
-## Highlights
+The project explores a practical test-automation problem: **how can recorded user actions become maintainable test code without blindly relying on brittle locators?** It combines metadata-aware selector candidates with an optional local Ollama ranking step, while retaining a deterministic fallback when Ollama is unavailable.
 
-- Manifest V3 Chrome/Edge extension
-- Records click, input, and select actions
-- Sanitizes metadata before persistence
-- Generates selector candidates per step
-- Ranks selectors with optional local Ollama support
-- Falls back to deterministic ranking when Ollama is unavailable
-- Generates Java code for Playwright and Selenium
+> **Project status:** MVP / engineering prototype. Generated scripts are starting points and require review and adaptation to your application's test architecture. The extension does not execute the generated tests.
 
-## Tech Stack
+## What it does
 
-- TypeScript
-- React
-- Vite
-- Chrome Extension APIs (Manifest V3)
-- chrome.storage.local for local persistence
+| Capability | Description |
+| --- | --- |
+| Browser action recording | Captures click, input, and select interactions. |
+| Locator candidate generation | Produces selector candidates from sanitized element metadata. |
+| Locator ranking | Supports optional local Ollama ranking and deterministic fallback. |
+| Java test generation | Produces starter code for **Playwright Java** and **Selenium Java**. |
+| Local-first persistence | Uses `chrome.storage.local`; no cloud backend is part of the MVP. |
+| Sensitive-data minimization | Documents password-value exclusion, URL query-string removal, and avoidance of full DOM snapshots. |
 
-## Repository Layout
+## How it works
 
-```text
-.
-|-- docs/
-|   |-- architecture.md
-|   `-- privacy.md
-|-- examples/
-|   |-- playwright-java/
-|   `-- selenium-java/
-|-- extension/
-|   |-- manifest.json
-|   |-- package.json
-|   |-- popup.html
-|   `-- src/
-`-- README.md
-```
+**1. Record** → **2. Analyze** → **3. Rank** → **4. Review** → **5. Generate**
 
-## Prerequisites
+| Stage | What happens |
+| --- | --- |
+| **Record** | Capture browser click, input, and select interactions. |
+| **Analyze** | Sanitize recorded metadata and generate candidate locators. |
+| **Rank** | Use optional local Ollama ranking or deterministic fallback. |
+| **Review** | Inspect recorded actions and locator selections. |
+| **Generate** | Export Java Playwright or Selenium starter code. |
+
+**Output:** Review and adapt the generated code in your automation framework.
+
+*See [Architecture](docs/architecture.md) for the detailed design.*
+
+## Engineering decisions and trade-offs
+
+### 1. Make locator decisions inspectable
+
+A recorder that emits selectors without explanation is difficult to trust or maintain. AutoPilot UI Recorder surfaces locator candidates and ranking information for review before code generation. Engineers remain responsible for validating selector stability in their target application.
+
+### 2. Keep AI optional
+
+The local Ollama integration is an **optional ranking aid**, not a hard dependency. Deterministic ranking preserves a usable path when a model is unavailable or times out. This avoids making a routine test-bootstrap workflow wholly dependent on an LLM.
+
+### 3. Generate starter code, not a completed framework
+
+The extension exports Java Playwright/Selenium code for further adaptation. It does **not** replace a project's assertions, fixtures, test data strategy, execution environment, or CI/CD design.
+
+### 4. Minimize recorded data
+
+The MVP is designed to work without full-page HTML or DOM snapshots. Password values are not collected, URL query strings are dropped by default, and recorded metadata is sanitized before persistence. Review [`docs/privacy.md`](docs/privacy.md) for the documented privacy behavior and limitations before using the extension on sensitive applications.
+
+## Technology
+
+- **Browser extension:** Chrome/Edge, Manifest V3
+- **Application:** TypeScript, React, Vite
+- **Persistence:** `chrome.storage.local`
+- **Optional local model:** Ollama
+- **Generated targets:** Java Playwright and Java Selenium
+
+## Get started
+
+### Prerequisites
 
 - Node.js 18+
 - npm 9+
-- Chrome or Edge (latest stable)
+- Current Chrome or Edge browser
 
-## Quick Start
-
-1. Install dependencies:
+### Build
 
 ```bash
 cd extension
 npm install
-```
-
-2. Build the extension:
-
-```bash
 npm run build
 ```
 
-3. Load the unpacked extension:
+### Load the extension
 
-- Chrome:
-  1. Open chrome://extensions
-  2. Enable Developer mode
-  3. Click Load unpacked
-  4. Select extension/dist
+1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+2. Enable **Developer mode**.
+3. Select **Load unpacked**.
+4. Choose the generated `extension/dist` directory.
 
-- Edge:
-  1. Open edge://extensions
-  2. Enable Developer mode
-  3. Click Load unpacked
-  4. Select extension/dist
+### Record and generate
 
-## Development Commands
-
-From extension/:
-
-```bash
-npm run dev
-```
-
-Builds in watch mode for iterative development.
-
-```bash
-npm run build
-```
-
-Creates a production extension bundle in extension/dist.
-
-```bash
-npm run clean
-```
-
-Removes extension/dist.
-
-## Usage Flow
-
-1. Open your target web page.
+1. Navigate to a page you are authorized to test.
 2. Open the extension popup and start recording.
-3. Interact with the page (click/input/select).
-4. Stop recording from popup or the floating page badge.
-5. Inspect selector decisions and confidence per step.
-6. Generate Playwright Java or Selenium Java output.
-7. Copy generated code and adapt it to your test framework.
+3. Perform supported actions: click, type into inputs, or choose select options.
+4. Stop recording from the popup or floating page badge.
+5. Review recorded steps, selector decisions, and displayed confidence information.
+6. Generate **Playwright Java** or **Selenium Java** code.
+7. Copy, inspect, and adapt the output to your automation project.
 
-## Optional Local Ollama Integration
+> **Demo evidence to add:** a short screen recording showing one test flow and the corresponding generated Java output. Only publish recordings and data from public/demo applications.
 
-Selector ranking can call a local Ollama server. If unavailable, the app automatically uses deterministic fallback ranking.
+## Optional Ollama configuration
 
-Supported Vite environment variables:
+Selector ranking can use a locally running Ollama model. Without Ollama, the documented workflow uses deterministic ranking.
 
-- VITE_OLLAMA_ENDPOINT (default: http://127.0.0.1:11434)
-- VITE_OLLAMA_MODEL (default: llama3.2:latest)
-- VITE_OLLAMA_TIMEOUT_MS (default: 10000)
+Create `extension/.env.local` using `extension/ollama.env.example` as the starting point. Supported Vite environment variables:
 
-Create extension/.env.local from extension/ollama.env.example and adjust values as needed.
-
-If you receive Ollama HTTP 403, whitelist your extension origin in OLLAMA_ORIGINS and restart Ollama.
-
-PowerShell example:
-
-```powershell
-$env:OLLAMA_ORIGINS="chrome-extension://<your_extension_id>"
+```dotenv
+VITE_OLLAMA_ENDPOINT=http://127.0.0.1:11434
+VITE_OLLAMA_MODEL=llama3.2:latest
+VITE_OLLAMA_TIMEOUT_MS=10000
 ```
 
-Bash example:
+If Ollama responds with HTTP 403 due to origin restrictions, configure `OLLAMA_ORIGINS` with the extension origin and restart Ollama. Follow your local security requirements before widening allowed origins.
 
-```bash
-export OLLAMA_ORIGINS="chrome-extension://<your_extension_id>"
+## Development commands
+
+Run from `extension/`:
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Watch-mode development build |
+| `npm run build` | Production extension bundle in `extension/dist` |
+| `npm run clean` | Remove `extension/dist` |
+
+## Repository guide
+
+```text
+.
+├── docs/
+│   ├── architecture.md       # Documented design
+│   └── privacy.md            # Privacy behavior and boundaries
+├── examples/
+│   ├── playwright-java/      # Example area (currently documented as placeholder)
+│   └── selenium-java/        # Example area (currently documented as placeholder)
+├── extension/                # Extension source and build configuration
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── README.md
 ```
 
-## Privacy and Safety Notes
+## Current limitations
 
-- Full HTML or full DOM snapshots are not collected.
-- Password values are never collected.
-- URL query strings are dropped by default.
-- Only sanitized metadata and selector candidates are stored.
-
-See docs/privacy.md for details.
-
-## Current Limitations
-
-- MVP scope only, no cloud backend
-- No in-extension automation execution engine
-- No screenshot or video recording pipeline
-- Generated Java code is starter output and may require project-specific tuning
+- MVP scope: **no cloud backend**.
+- **No in-extension automation execution engine**.
+- **No screenshot/video capture pipeline**.
+- Generated Java code is **starter code** and may require project-specific corrections or enhancements.
+- The `examples/` directories are described as placeholders in the currently published README; they should not be presented as validated end-to-end demos until populated and tested.
 
 ## Documentation
 
-- Architecture: docs/architecture.md
-- Privacy: docs/privacy.md
-- Example placeholders: examples/playwright-java and examples/selenium-java
-- Changelog: CHANGELOG.md
+- [Architecture](docs/architecture.md)
+- [Privacy](docs/privacy.md)
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Security](SECURITY.md)
+- [MIT license](LICENSE)
 
-## Contributing
+## Suggested next improvements
 
-See CONTRIBUTING.md for setup and contribution workflow.
+- Add a real **record-to-generated-code demonstration** using a public demo site.
+- Publish tested Playwright Java and Selenium Java sample outputs.
+- Add automated build checks and a CI badge **after** a working workflow exists.
+- Document locator-ranking evaluation cases, including ambiguous and unstable selectors.
 
-## Code of Conduct
+---
 
-Please review CODE_OF_CONDUCT.md before participating in discussions or pull requests.
-
-## Security
-
-See SECURITY.md for responsible disclosure guidelines.
-
-## License
-
-This project is licensed under the MIT License. See LICENSE.
+**AutoPilot UI Recorder is an experimental tool for accelerating test creation while keeping locator selection and final test quality under engineering review.**
